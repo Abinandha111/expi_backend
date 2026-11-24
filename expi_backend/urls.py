@@ -21,6 +21,8 @@ from accounts.views import TutorSignUpView,TutorProfileRetrieveUpdateView
 
 from rest_framework.authtoken.views import ObtainAuthToken
 
+from assessment_management.views import AssessmentCreateListView,AssessmentRetrieveUpdateDeleteView
+
 urlpatterns = [
     path('admin/', admin.site.urls),
 
@@ -28,4 +30,7 @@ urlpatterns = [
     path('tutor/profile/',TutorProfileRetrieveUpdateView.as_view()),
 
     path('token/',ObtainAuthToken.as_view()),
+
+    path('assessments/',AssessmentCreateListView.as_view()),
+    path('assessments/<int:pk>/',AssessmentRetrieveUpdateDeleteView.as_view()),
 ]
