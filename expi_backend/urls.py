@@ -23,14 +23,24 @@ from rest_framework.authtoken.views import ObtainAuthToken
 
 from assessment_management.views import AssessmentCreateListView,AssessmentRetrieveUpdateDeleteView
 
+from questions_management.views import QuestionCreateView,QuestionRetrieveUpdateDeleteView
+
 urlpatterns = [
     path('admin/', admin.site.urls),
 
+    #account
     path('tutor/signup/',TutorSignUpView.as_view()),
     path('tutor/profile/',TutorProfileRetrieveUpdateView.as_view()),
 
+    #token
     path('token/',ObtainAuthToken.as_view()),
 
+
+    #assessment
     path('assessments/',AssessmentCreateListView.as_view()),
     path('assessments/<int:pk>/',AssessmentRetrieveUpdateDeleteView.as_view()),
+
+    #questions
+    path('assessment/<int:pk>/questions/',QuestionCreateView.as_view()),
+    path('question/<int:pk>/',QuestionRetrieveUpdateDeleteView.as_view()),
 ]
