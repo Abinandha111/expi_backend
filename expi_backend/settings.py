@@ -42,6 +42,9 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'assessment_management',
     'questions_management',
+    'submission_management',
+    'answer_management',
+    
 ]
 
 MIDDLEWARE = [
