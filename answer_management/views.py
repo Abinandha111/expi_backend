@@ -1,11 +1,18 @@
 
-from rest_framework.generics import CreateAPIView
+from rest_framework.generics import CreateAPIView,UpdateAPIView,RetrieveAPIView
 from rest_framework import authentication, permissions, serializers
 
 from answer_management.models import Answer
 from answer_management.serializers import AnswerSerializer
 
+from submission_management.models import Submission
+from questions_management.models import Question
 
+from answer_management.serializers import EvaluateSerailzer
+
+from django.shortcuts import get_object_or_404
+
+from accounts.permissions import IsTutor
 class AnswerCreateView(CreateAPIView):
 
     authentication_classes = [
@@ -20,25 +27,56 @@ class AnswerCreateView(CreateAPIView):
 
     def perform_create(self, serializer):
 
-        submission = serializer.validated_data["submission"]
-        question = serializer.validated_data["question"]
+        
 
-        # Check submission belongs to logged-in student
-        if submission.student != self.request.user:
+        submission_id = self.kwargs.get("sub_id")
+
+        submission_object = get_object_or_404(Submission,id=submission_id)
+
+        if submission_object.student != self.request.user:
+
             raise serializers.ValidationError(
-                "You cannot answer another student's submission."
+                "you don't have acccess to use this submission"
+            )
+        question_id = self.kwargs.get("q_id")
+
+        question_object = get_object_or_404(Question,id=question_id)
+
+        if question_object.assessment != submission_object.assessment:
+
+            raise serializers.ValidationError(
+                "this question does not belong to this assessment"
             )
 
-        # Check submission is still active
-        if submission.status != "started":
+        if submission_object.status != "started":
+
             raise serializers.ValidationError(
-                "You cannot answer a completed submission."
+                "submission is already completed"
             )
 
-        # Check question belongs to the assessment
-        if question.assessment != submission.assessment:
+        if Answer.objects.filter(
+            submission=submission_object,
+            question=question_object
+        ).exists():
+
             raise serializers.ValidationError(
-                "This question does not belong to this assessment."
+                "Answer already submitted for this question"
             )
 
-        serializer.save()
+        serializer.save(submission=submission_object,question=question_object)
+
+
+class AnswerEvaluateView(RetrieveAPIView,UpdateAPIView):
+    
+    authentication_classes = [
+        authentication.TokenAuthentication
+    ]
+
+    permission_classes = [
+        IsTutor
+    ]
+    
+    serializer_class = EvaluateSerailzer
+    
+    def get_queryset(self):
+        return Answer.objects.filter(submission__assessment__tutor = self.request.user)

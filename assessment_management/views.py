@@ -9,11 +9,12 @@ from datetime import datetime,timedelta
 
 from assessment_management.models import Assessment
 from assessment_management.serializers import AssessmentSerializer
+from accounts.permissions import IsOwner,IsTutor
 
 class AssessmentCreateListView(APIView):
 
     authentication_classes = [authentication.TokenAuthentication]
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsTutor]
 
     def get(self,request):
 
@@ -56,7 +57,7 @@ class AssessmentCreateListView(APIView):
 class AssessmentRetrieveUpdateDeleteView(APIView):
 
     authentication_classes = [authentication.TokenAuthentication]
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsOwner]
 
     def get(self,request,pk=None):
 

@@ -8,10 +8,10 @@ from assessment_management.models import Assessment
 
 from questions_management.serializers import QuestionSerializer
 from questions_management.models import Question
-
+from accounts.permissions import IsOwner,IsTutor
 class QuestionCreateView(CreateAPIView):
     authentication_classes = [authentication.TokenAuthentication]
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsTutor]
     
     serializer_class = QuestionSerializer
     
@@ -22,7 +22,7 @@ class QuestionCreateView(CreateAPIView):
     
 class QuestionRetrieveUpdateDeleteView(RetrieveAPIView,UpdateAPIView,DestroyAPIView):
     authentication_classes=[authentication.TokenAuthentication]
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsTutor]
     
     serializer_class = QuestionSerializer
     

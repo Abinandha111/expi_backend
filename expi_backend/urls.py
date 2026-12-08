@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from accounts.views import TutorSignUpView,TutorProfileRetrieveUpdateView
+from accounts.views import TutorSignUpView,TutorProfileRetrieveUpdateView,StudentSignUpView,StudentProfileRetrieveUpdateView
 
 from rest_framework.authtoken.views import ObtainAuthToken
 
@@ -25,9 +25,9 @@ from assessment_management.views import AssessmentCreateListView,AssessmentRetri
 
 from questions_management.views import QuestionCreateView,QuestionRetrieveUpdateDeleteView
 
-from submission_management.views import SubmissionStartView,SubmissionEndView
+from submission_management.views import SubmissionStartView,SubmissionEndView,SubmissionListView,StudentResultView
 
-from answer_management.views import AnswerCreateView
+from answer_management.views import AnswerCreateView,AnswerEvaluateView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -35,6 +35,10 @@ urlpatterns = [
     #account
     path('tutor/signup/',TutorSignUpView.as_view()),
     path('tutor/profile/',TutorProfileRetrieveUpdateView.as_view()),
+
+    #student
+    path('student/signup/',StudentSignUpView.as_view()),
+    path('student/profile/',StudentProfileRetrieveUpdateView.as_view()),
 
     #token
     path('token/',ObtainAuthToken.as_view()),
@@ -51,9 +55,12 @@ urlpatterns = [
      #submisstions
     path('assessment/<int:pk>/submission/',SubmissionStartView.as_view()),
     path('submission/<int:pk>/submit/',SubmissionEndView.as_view()),
+    path('assessment/<int:pk>/submissions',SubmissionListView.as_view()),
+    path('submission/<int:pk>/result/',StudentResultView.as_view()),
 
     #answer
-    path("answers/", AnswerCreateView.as_view(), name="answer-create"),
+    path("submission/<int:sub_id>/question/<int:q_id>/answer/", AnswerCreateView.as_view()),
+    path("answer/<int:pk>/evaluate/",AnswerEvaluateView.as_view()),
 
     
 ]
